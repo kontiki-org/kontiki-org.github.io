@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kontiki-TUI · Kontiki</title>
+  <meta name="description" content="Kontiki-TUI is a terminal interface for observing, investigating and operating Kontiki services." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0e121a;
+      --ink-soft: #1c2430;
+      --muted: #5a6573;
+      --line: #d8dee6;
+      --paper: #f4f7f6;
+      --white: #ffffff;
+      --teal: #2b9285;
+      --teal-deep: #1f6f66;
+      --teal-soft: #d7efe9;
+      --teal-wash: rgba(43, 146, 133, 0.12);
+      --shadow: 0 18px 50px rgba(14, 18, 26, 0.08);
+      --radius: 14px;
+      --max: 1080px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 600px at 85% -10%, var(--teal-wash), transparent 60%),
+        radial-gradient(900px 500px at -10% 20%, rgba(43, 146, 133, 0.08), transparent 55%),
+        linear-gradient(180deg, #eef5f3 0%, var(--paper) 28%, var(--paper) 100%);
+      font-family: "Sora", sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--teal-deep); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    a:hover { color: var(--teal); }
+    a:focus-visible { outline: 3px solid rgba(43, 146, 133, 0.45); outline-offset: 3px; }
+
+    .wrap {
+      width: min(var(--max), calc(100% - 2.5rem));
+      margin-inline: auto;
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 0;
+      gap: 1rem;
+    }
+    .top nav {
+      display: flex;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .top nav a { color: var(--ink-soft); text-decoration: none; }
+    .top nav a:hover { color: var(--teal); }
+    .top nav a[aria-current] { color: var(--teal-deep); }
+
+    .hero { padding: 2.75rem 0 3.5rem; }
+    .eyebrow {
+      margin: 0 0 0.75rem;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--teal);
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    .hero h1 {
+      margin: 0 0 1rem;
+      max-width: 16ch;
+      font-size: clamp(2.1rem, 5vw, 3.4rem);
+      line-height: 1.08;
+      letter-spacing: -0.04em;
+      font-weight: 600;
+    }
+    .hero h1 span { color: var(--teal); }
+    .lead {
+      margin: 0 0 1.6rem;
+      max-width: 40rem;
+      color: var(--muted);
+      font-size: clamp(1.05rem, 2vw, 1.2rem);
+      line-height: 1.5;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.85rem 1.25rem;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font: inherit;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); text-decoration: none; }
+    .btn-primary {
+      background: var(--teal);
+      color: var(--white);
+      box-shadow: 0 10px 28px rgba(43, 146, 133, 0.28);
+    }
+    .btn-primary:hover { background: var(--teal-deep); color: var(--white); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink);
+      border-color: var(--line);
+    }
+    .btn-ghost:hover { border-color: var(--teal); color: var(--teal-deep); }
+
+    .section {
+      padding: 4rem 0;
+      border-top: 1px solid rgba(14, 18, 26, 0.08);
+    }
+    .section h2 {
+      margin: 0 0 0.7rem;
+      max-width: 20ch;
+      font-size: clamp(1.55rem, 3vw, 2.15rem);
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      font-weight: 600;
+    }
+    .intro {
+      margin: 0;
+      max-width: 42rem;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .beta {
+      display: inline-block;
+      margin-left: 0.45rem;
+      padding: 0.1rem 0.4rem;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--white);
+      color: var(--teal-deep);
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      vertical-align: middle;
+    }
+
+    .screen { margin: 1.75rem 0 0; }
+    .screen a { display: block; }
+    .screen img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid rgba(14, 18, 26, 0.1);
+      box-shadow: var(--shadow);
+      background: var(--ink);
+    }
+    .screen figcaption {
+      margin: 0.55rem 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .diagram {
+      margin-top: 1.75rem;
+      padding: 1.25rem;
+      background: var(--white);
+      border: 1px solid rgba(14, 18, 26, 0.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .flow {
+      display: grid;
+      grid-template-columns: 1fr 1.6rem 1.15fr 1.6rem 1fr 1.6rem 1fr;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .flow.architecture {
+      grid-template-columns: 1fr 1.6rem 1.15fr 1.6rem 1fr;
+    }
+    .node {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      min-height: 5.6rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .node strong { font-size: 0.95rem; font-weight: 600; }
+    .node small { margin-top: 0.2rem; color: var(--muted); font-size: 0.82rem; line-height: 1.35; }
+    .node.accent {
+      background: var(--teal-deep);
+      color: var(--white);
+      border-color: var(--teal-deep);
+    }
+    .node.accent small { color: #d7efe9; }
+    .arrow, .group-link {
+      color: var(--teal);
+      text-align: center;
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+    .group-link { margin-top: 0.85rem; font-size: 1.5rem; }
+    .mesh {
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--line);
+      text-align: center;
+      color: var(--teal-deep);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .group-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+    .group-box {
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      padding: 0.85rem;
+      min-width: 0;
+    }
+    .group-box .tag { margin-bottom: 0.55rem; overflow-wrap: anywhere; }
+    .group-box .node { min-height: 5.2rem; }
+    .group-tui { max-width: 20rem; margin: 0.35rem auto 0; text-align: center; min-height: 4.8rem; }
+
+    .cards, .capabilities {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-top: 1.75rem;
+    }
+    .card {
+      background: var(--white);
+      border: 1px solid rgba(14, 18, 26, 0.08);
+      border-radius: var(--radius);
+      border-top: 3px solid var(--teal);
+      padding: 1.25rem 1.2rem 1.35rem;
+      box-shadow: var(--shadow);
+    }
+    .tag {
+      display: block;
+      margin-bottom: 0.65rem;
+      color: var(--teal-deep);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    .card h3, .principles h3 {
+      margin: 0 0 0.45rem;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      font-weight: 600;
+    }
+    .card p { margin: 0 0 0.75rem; color: var(--muted); font-size: 0.95rem; }
+    .card p:last-child { margin-bottom: 0; }
+    .card > a { font-size: 0.92rem; font-weight: 600; }
+
+    .principles {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 1.75rem;
+    }
+    .principles article {
+      background: var(--white);
+      border: 1px solid rgba(14, 18, 26, 0.08);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.2rem 1.25rem;
+      box-shadow: var(--shadow);
+    }
+    .principles p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+
+    .ai-note {
+      margin: 1.25rem 0 0;
+      padding: 0.95rem 1.1rem;
+      background: var(--white);
+      border: 1px solid rgba(14, 18, 26, 0.08);
+      border-left: 3px solid var(--teal);
+      border-radius: 0 10px 10px 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .install {
+      display: inline-block;
+      margin: 1.15rem 0 1.35rem;
+      padding: 0.95rem 1.15rem;
+      min-width: 16rem;
+      background: var(--ink);
+      color: #d7e4e1;
+      border-radius: 10px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.85rem;
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+    .install code { font: inherit; color: inherit; }
+
+    .closing .cta-row { margin-top: 0; }
+
+    footer {
+      padding: 2.5rem 0 3rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      border-top: 1px solid rgba(14, 18, 26, 0.08);
+    }
+    footer .wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    footer a { color: var(--teal-deep); }
+
+    @media (max-width: 860px) {
+      .flow, .flow.architecture, .cards, .capabilities, .principles, .group-grid { grid-template-columns: 1fr; }
+      .arrow { transform: rotate(90deg); padding: 0.15rem 0; }
+      .node, .group-box .node { min-height: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <div class="top">
+      <a href="index.html" aria-label="Kontiki home">
+        <img src="assets/kontiki_logo.png" alt="Kontiki" width="140" height="33" style="height: 28px; width: auto;" />
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="kontiki.html">Core</a>
+        <a href="alerting.html">Monitoring &amp; alerting</a>
+        <a href="tui.html" aria-current="page">Kontiki-TUI</a>
+        <a href="https://github.com/kontiki-org">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow">The Kontiki ecosystem / Operations</p>
+        <h1>Kontiki<span>-TUI</span></h1>
+        <p class="lead">The operational interface of the Kontiki ecosystem, built for observing, investigating and operating distributed services. Explore the services in your mesh, follow distributed flows and interact with service capabilities directly from a single interface.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#capabilities">Overview ↓</a>
+          <a class="btn btn-ghost" href="https://github.com/kontiki-org/kontiki-tui">View on GitHub ↗</a>
+        </div>
+        <figure class="screen">
+          <a href="assets/services.png">
+            <img src="assets/services.png" alt="Kontiki-TUI Services tab" width="2871" height="1588" />
+          </a>
+          <figcaption>The Services view: browse registered service instances and inspect their operational status.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <p class="eyebrow">Native observability</p>
+        <h2>Built around the services</h2>
+        <p class="intro">Kontiki services expose information about their instances, activity and entrypoints through the Service Registry. Kontiki-TUI uses this information to present the distributed application in terms of services and their interactions, rather than exchanges and queues.</p>
+        <div class="diagram">
+          <div class="flow architecture">
+            <div class="node"><strong>Your Kontiki services</strong><small>Application and infrastructure services</small></div>
+            <div class="arrow" aria-hidden="true">→</div>
+            <div class="node"><strong>Service Registry</strong><small>Service discovery · Activity · Entrypoints</small></div>
+            <div class="arrow" aria-hidden="true">↔</div>
+            <div class="node accent"><strong>Kontiki-TUI</strong><small>Observe · Investigate · Interact</small></div>
+          </div>
+          <div class="mesh">Shared Kontiki mesh</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="groups">
+      <div class="wrap">
+        <p class="eyebrow">Deployment model</p>
+        <h2>Multiple applications, one mesh</h2>
+        <p class="intro">Kontiki services can be organized into named groups at deployment time. Run distinct applications or functional subsystems on the same mesh, alongside shared infrastructure services, and use Kontiki-TUI to focus on a group or explore the system as a whole.</p>
+        <div class="diagram">
+          <div class="group-grid">
+            <div class="group-box">
+              <span class="tag">Group: application-a</span>
+              <div class="node"><strong>Application A</strong><small>Application-specific services</small></div>
+            </div>
+            <div class="group-box">
+              <span class="tag">Group: application-b</span>
+              <div class="node"><strong>Application B</strong><small>Independently deployed services</small></div>
+            </div>
+            <div class="group-box">
+              <span class="tag">Group: platform</span>
+              <div class="node"><strong>Shared services</strong><small>Monitoring · Alerting · Other capabilities</small></div>
+            </div>
+          </div>
+          <div class="mesh">Shared Kontiki mesh · Service Registry</div>
+          <div class="group-link" aria-hidden="true">↕</div>
+          <div class="node accent group-tui"><strong>Kontiki-TUI</strong><small>All groups or a selected group</small></div>
+        </div>
+        <div class="principles">
+          <article>
+            <h3>Independent deployments</h3>
+            <p>Deploy and evolve applications separately while using the same messaging infrastructure and operational tooling. Groups provide a logical organization independent of where services run.</p>
+          </article>
+          <article>
+            <h3>Shared operational capabilities</h3>
+            <p>Reuse ecosystem services across applications instead of deploying a separate operational stack for each one. Switch between groups in the TUI to keep investigations focused.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="capabilities">
+      <div class="wrap">
+        <p class="eyebrow">Operational capabilities</p>
+        <h2>Observe, investigate and interact</h2>
+        <div class="capabilities">
+          <article class="card">
+            <span class="tag">Services</span>
+            <h3>Service health</h3>
+            <p>Discover registered services and their instances, inspect their status, versions and configuration, and navigate across service groups.</p>
+          </article>
+          <article class="card">
+            <span class="tag">Flows &amp; events</span>
+            <h3>Distributed activity</h3>
+            <p>Follow RPC calls and events across services. Explore their relationships and timing within a flow, from the originating message to subsequent interactions.</p>
+          </article>
+          <article class="card">
+            <span class="tag">Exceptions &amp; logs</span>
+            <h3>Investigate failures</h3>
+            <p>Inspect exceptions with their execution context and correlate them with distributed activity. Browse available logs and export flow details in Markdown for further analysis.</p>
+          </article>
+          <article class="card">
+            <span class="tag">Replay</span>
+            <h3>Failed-message recovery</h3>
+            <p>Inspect messages that have exhausted their retry attempts. Replay or drop them from the interface without having to manage broker queues directly.</p>
+          </article>
+          <article class="card">
+            <span class="tag">Entrypoints</span>
+            <h3>Service interaction</h3>
+            <p>Discover exposed operations and their declared contracts. Prepare requests, invoke RPC methods or publish supported events, and inspect RPC results directly from the terminal.</p>
+          </article>
+          <article class="card">
+            <span class="tag">Alerts</span>
+            <h3>Operational alerting</h3>
+            <p>When monitoring and alerting services are deployed, inspect their alerts alongside the activity of the application itself.</p>
+            <a href="alerting.html">Monitoring &amp; alerting ↗</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <p class="eyebrow">Terminal interface</p>
+        <h2>Built with Textual</h2>
+        <p class="intro">Kontiki-TUI is built with <a href="https://textual.textualize.io/">Textual ↗</a>, an open-source Python framework for interactive terminal applications. It brings the interaction model of a graphical application to the terminal, with a lightweight interface for operating the entire Kontiki ecosystem.</p>
+        <div class="principles">
+          <article>
+            <h3>An interactive workspace</h3>
+            <p>Navigate between views, browse tables and trees, inspect details and use forms and keyboard shortcuts within a single interface.</p>
+          </article>
+          <article>
+            <h3>Direct access from the terminal</h3>
+            <p>Run the TUI locally or on a remote machine over SSH. No dedicated web frontend or graphical desktop is required to explore a Kontiki mesh.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <p class="eyebrow">Optional capability <span class="beta">Beta</span></p>
+        <h2>AI-assisted analysis</h2>
+        <p class="intro">When AI-assisted monitoring is enabled through Kontiki Monitor and Kontiki AI, the TUI can also present operational analysis reports. Review findings about service behavior, flows and exceptions alongside the underlying activity.</p>
+        <p class="ai-note">This is an optional extension. The standard TUI capabilities do not require an AI service.</p>
+      </div>
+    </section>
+
+    <section class="section closing">
+      <div class="wrap">
+        <p class="eyebrow">Open source</p>
+        <h2>Getting started</h2>
+        <p class="intro">Install Kontiki-TUI and connect it to your Kontiki mesh to explore and operate your services.</p>
+        <pre class="install"><code>pip install kontiki-tui
+kontiki-tui</code></pre>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/kontiki-org/kontiki-tui">Repository &amp; documentation ↗</a>
+          <a class="btn btn-ghost" href="index.html">Back to Kontiki</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Kontiki · Open-source Python microservice ecosystem</span>
+      <a href="https://github.com/kontiki-org">GitHub ↗</a>
+    </div>
+  </footer>
+</body>
+</html>

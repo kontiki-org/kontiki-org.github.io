@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Kontiki — build, watch, alert</title>
-  <meta name="description" content="Build services, watch them live, and get alerted when something fails — in one small Python stack." />
+  <title>Kontiki · Python microservice ecosystem</title>
+  <meta name="description" content="Kontiki is a compact, open-source Python stack built on asyncio and AMQP for building, running and operating distributed services." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -41,13 +41,13 @@
 
     a { color: var(--teal-deep); text-decoration-thickness: 1px; text-underline-offset: 3px; }
     a:hover { color: var(--teal); }
+    a:focus-visible { outline: 3px solid rgba(43, 146, 133, 0.45); outline-offset: 3px; }
 
     .wrap {
       width: min(var(--max), calc(100% - 2.5rem));
       margin-inline: auto;
     }
 
-    /* —— top bar —— */
     .top {
       display: flex;
       align-items: center;
@@ -59,56 +59,53 @@
       display: flex;
       gap: 1.25rem;
       flex-wrap: wrap;
+      align-items: center;
       font-size: 0.9rem;
       font-weight: 500;
     }
     .top nav a { color: var(--ink-soft); text-decoration: none; }
     .top nav a:hover { color: var(--teal); }
+    .top nav a[aria-current] { color: var(--teal-deep); }
 
-    /* —— hero —— */
-    .hero {
-      padding: 2.5rem 0 4.5rem;
-      display: grid;
-      gap: 2rem;
-      align-items: end;
+    .hero { padding: 2.75rem 0 2.25rem; }
+    .eyebrow {
+      margin: 0 0 0.75rem;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--teal);
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    .hero h1 {
+      margin: 0 0 1rem;
+      max-width: 18em;
+      font-size: clamp(2.1rem, 5vw, 3.4rem);
+      line-height: 1.08;
+      letter-spacing: -0.04em;
+      font-weight: 600;
     }
     .hero-brand {
       width: min(420px, 100%);
       height: auto;
       display: block;
+      margin: 0 0 1.35rem;
       filter: drop-shadow(0 8px 24px rgba(14, 18, 26, 0.08));
-      animation: rise 0.7s ease both;
     }
-    .hero h1 {
-      margin: 0;
-      max-width: 18ch;
-      font-size: clamp(1.85rem, 4.2vw, 2.85rem);
-      line-height: 1.15;
-      letter-spacing: -0.03em;
-      font-weight: 600;
-      animation: rise 0.7s ease 0.08s both;
-    }
-    .hero .products {
-      margin: 0;
-      max-width: 40rem;
+    .hero h1 span { color: var(--teal); }
+    .lead {
+      margin: 0 0 1.6rem;
+      max-width: 46rem;
       color: var(--muted);
       font-size: clamp(1.05rem, 2vw, 1.2rem);
       line-height: 1.5;
-      animation: rise 0.7s ease 0.16s both;
-    }
-    .hero .products strong {
-      color: var(--ink);
-      font-weight: 600;
-    }
-    .hero .products strong.accent {
-      color: var(--teal);
     }
     .cta-row {
       display: flex;
       flex-wrap: wrap;
       gap: 0.85rem;
       align-items: center;
-      animation: rise 0.7s ease 0.24s both;
     }
     .btn {
       display: inline-flex;
@@ -123,7 +120,7 @@
       text-decoration: none;
       transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
     }
-    .btn:hover { transform: translateY(-1px); }
+    .btn:hover { transform: translateY(-1px); text-decoration: none; }
     .btn-primary {
       background: var(--teal);
       color: var(--white);
@@ -137,247 +134,171 @@
     }
     .btn-ghost:hover { border-color: var(--teal); color: var(--teal-deep); }
 
-    @keyframes rise {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: none; }
-    }
+    .ecosystem { padding: 0.5rem 0 3.5rem; }
 
-    .facts {
-      margin: 0 0 1.5rem;
-      padding: 0;
-      list-style: none;
-      display: grid;
-      gap: 0.65rem;
-      max-width: 40rem;
-    }
-    .facts li {
-      position: relative;
-      padding-left: 1.15rem;
-      color: var(--ink-soft);
-      font-size: 0.98rem;
-    }
-    .facts li::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 0.55em;
-      width: 0.4rem;
-      height: 0.4rem;
-      border-radius: 1px;
-      background: var(--teal);
-    }
-    .facts strong { color: var(--ink); font-weight: 600; }
-    /* —— sections —— */
-    section {
+    .section {
       padding: 4rem 0;
       border-top: 1px solid rgba(14, 18, 26, 0.08);
     }
-    .section-kicker {
-      display: inline-block;
-      margin-bottom: 0.65rem;
-      font-size: 0.78rem;
+    .section h2 {
+      margin: 0 0 0.7rem;
+      max-width: 16em;
+      font-size: clamp(1.55rem, 3vw, 2.15rem);
+      letter-spacing: -0.03em;
+      line-height: 1.15;
       font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--teal);
     }
-    .section-kicker.brand {
-      font-size: clamp(1.15rem, 2.5vw, 1.45rem);
-      letter-spacing: 0.14em;
-      margin-bottom: 0.85rem;
-    }
-    section h2 {
-      margin: 0 0 0.6rem;
-      font-size: clamp(1.55rem, 3vw, 2rem);
-      letter-spacing: -0.02em;
-      line-height: 1.2;
-    }
-    .section-kicker.brand a {
-      color: inherit;
-      text-decoration: none;
-    }
-    .section-kicker.brand a:hover {
-      color: var(--teal-deep);
-    }
-    .lede {
-      margin: 0 0 1.15rem;
-      max-width: 40rem;
+    .intro {
+      margin: 0;
+      max-width: 46rem;
       color: var(--muted);
       font-size: 1.05rem;
     }
-    .lede-points {
-      margin: 0 0 2rem;
-      padding: 0;
-      list-style: none;
+
+    .diagram {
+      margin-top: 1.75rem;
+      padding: 1.25rem;
+      background: var(--white);
+      border: 1px solid rgba(14, 18, 26, 0.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .node {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      min-height: 5.2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .node strong { font-size: 0.95rem; font-weight: 600; }
+    .node small { margin-top: 0.2rem; color: var(--muted); font-size: 0.82rem; line-height: 1.35; }
+    .group-link {
+      color: var(--teal);
+      text-align: center;
+      font-size: 1.45rem;
+      line-height: 1.55;
+      margin-top: 0.35rem;
+    }
+    .group-grid {
       display: grid;
-      gap: 0.75rem;
-      max-width: 42rem;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.85rem;
     }
-    .lede-points li {
-      position: relative;
-      padding-left: 1.15rem;
-      color: var(--ink-soft);
-      font-size: 1.02rem;
-      line-height: 1.45;
+    .group-box {
+      border: 1px dashed #c5d5d2;
+      border-radius: 10px;
+      padding: 0.85rem;
+      min-width: 0;
     }
-    .lede-points li::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 0.55em;
-      width: 0.4rem;
-      height: 0.4rem;
-      border-radius: 1px;
-      background: var(--teal);
+    .group-box .tag { margin-bottom: 0.15rem; overflow-wrap: anywhere; }
+    .group-box .node { min-height: 4.6rem; margin-top: 0.55rem; }
+    .mesh-bar {
+      background: var(--teal-deep);
+      color: var(--white);
+      border-radius: 10px;
+      text-align: center;
+      padding: 0.85rem 1.1rem;
+      font-weight: 600;
+      margin-top: 0.15rem;
     }
-    .lede-points strong { color: var(--ink); font-weight: 600; }
-    .note {
-      margin: 0 0 1.5rem;
-      max-width: 40rem;
-      color: var(--muted);
+    .mesh-bar small {
+      display: block;
+      color: #d7efe9;
+      font-weight: 400;
+      font-size: 0.82rem;
+      margin-top: 0.15rem;
+    }
+    a.node.ops {
+      max-width: 26rem;
+      margin: 0.15rem auto 0;
+      text-align: center;
+      min-height: 4.4rem;
+      color: inherit;
+      text-decoration: none;
+    }
+    a.node.ops:hover { text-decoration: none; border-color: var(--teal); }
+    a.node.ops:hover strong { color: var(--teal-deep); }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+    a.card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-width: 0;
+      background: var(--white);
+      border: 1px solid rgba(14, 18, 26, 0.08);
+      border-radius: var(--radius);
+      border-top: 3px solid var(--teal);
+      padding: 1.25rem 1.2rem 1.35rem;
+      box-shadow: var(--shadow);
+      color: inherit;
+      text-decoration: none;
+    }
+    a.card:hover {
+      background: #f3faf8;
+      text-decoration: none;
+    }
+    a.card:hover h3 { color: var(--teal-deep); }
+    .tag {
+      display: block;
+      margin-bottom: 0.65rem;
+      color: var(--teal-deep);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    .card h3, .principles h3 {
+      margin: 0 0 0.45rem;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      font-weight: 600;
+    }
+    .card p { margin: 0 0 1.15rem; color: var(--muted); font-size: 0.95rem; }
+    .card .more {
+      margin-top: auto;
+      font-weight: 600;
       font-size: 0.92rem;
+      color: var(--teal-deep);
     }
 
-    /* —— entrypoints —— */
-    .entries {
+    .principles {
       display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 1rem;
+      margin-top: 1.75rem;
     }
-    @media (min-width: 860px) {
-      .entries { grid-template-columns: 1fr 1fr; }
-    }
-    .entry {
+    .principles > div {
       background: var(--white);
       border: 1px solid rgba(14, 18, 26, 0.08);
       border-radius: var(--radius);
       padding: 1.15rem 1.2rem 1.25rem;
       box-shadow: var(--shadow);
-      transition: border-color 0.2s ease, transform 0.2s ease;
     }
-    .entry:hover {
-      border-color: rgba(43, 146, 133, 0.45);
-      transform: translateY(-2px);
-    }
-    .entry h3 {
-      margin: 0 0 0.35rem;
-      font-family: "IBM Plex Mono", monospace;
-      font-size: 0.98rem;
-      font-weight: 500;
-      color: var(--teal-deep);
-    }
-    .entry p {
-      margin: 0 0 0.9rem;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-    pre {
-      margin: 0;
-      padding: 0.9rem 1rem;
-      border-radius: 10px;
+    .principles p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+
+    .install {
+      display: inline-block;
+      margin: 1.15rem 0 1.35rem;
+      padding: 0.95rem 1.15rem;
+      min-width: 16rem;
       background: var(--ink);
       color: #d7e4e1;
-      overflow-x: auto;
+      border-radius: 10px;
       font-family: "IBM Plex Mono", monospace;
-      font-size: 0.82rem;
-      line-height: 1.45;
+      font-size: 0.85rem;
+      line-height: 1.7;
+      white-space: pre-wrap;
     }
-    pre .kw { color: #7ed0c3; }
-    pre .fn { color: #f0f4f3; }
-    pre .str { color: #b8e0d8; }
-    pre .cm { color: #7a8a86; }
-
-    .entry .sides {
-      display: grid;
-      gap: 0.65rem;
-    }
-    .entry .side-label {
-      margin: 0 0 0.3rem;
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--teal);
-    }
-    .entry pre { margin: 0; }
-
-    /* —— visual sections —— */
-    .shot-grid {
-      display: grid;
-      gap: 0.85rem;
-      align-items: start;
-    }
-    @media (min-width: 700px) {
-      .shot-grid.two { grid-template-columns: 1fr 1fr; }
-    }
-    .visual {
-      display: grid;
-      gap: 0.85rem;
-    }
-    .visual.narrow {
-      max-width: 28rem;
-      margin-top: 0.5rem;
-    }
-    .shot {
-      margin: 0;
-      border-radius: var(--radius);
-      overflow: hidden;
-      border: 1px solid rgba(14, 18, 26, 0.1);
-      box-shadow: var(--shadow);
-      background: var(--ink);
-    }
-    .shot img {
-      display: block;
-      width: 100%;
-      height: auto;
-      vertical-align: middle;
-    }
-    .shot figcaption {
-      padding: 0.55rem 0.85rem;
-      font-size: 0.78rem;
-      color: var(--muted);
-      background: var(--white);
-      border-top: 1px solid var(--line);
-    }
-
-    /* —— get started —— */
-    .start-box {
-      background: var(--ink);
-      color: #e8eeec;
-      border-radius: calc(var(--radius) + 4px);
-      padding: clamp(1.5rem, 3vw, 2.25rem);
-      box-shadow: var(--shadow);
-      position: relative;
-      overflow: hidden;
-    }
-    .start-box::before {
-      content: "";
-      position: absolute;
-      inset: auto -20% -40% 40%;
-      height: 70%;
-      background: radial-gradient(circle, rgba(43, 146, 133, 0.35), transparent 65%);
-      pointer-events: none;
-    }
-    .start-box h2 { color: var(--white); position: relative; }
-    .start-box .lede { color: #a8b5b1; position: relative; }
-    .start-box pre {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      position: relative;
-      margin-bottom: 1.25rem;
-    }
-    .start-box .cta-row { position: relative; }
-    .start-box .btn-primary {
-      background: var(--teal);
-    }
-    .start-links {
-      position: relative;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1rem 1.5rem;
-      margin-top: 1.25rem;
-      font-size: 0.92rem;
-    }
-    .start-links a { color: #9fd6cc; }
+    .install code { font: inherit; color: inherit; }
 
     footer {
       padding: 2.5rem 0 3rem;
@@ -391,175 +312,126 @@
       justify-content: space-between;
       gap: 1rem;
     }
+    footer a { color: var(--teal-deep); }
+
+    @media (max-width: 860px) {
+      .cards, .principles, .group-grid { grid-template-columns: 1fr; }
+      .node, .group-box .node { min-height: 0; }
+      .hero { padding: 2rem 0 1.5rem; }
+      .ecosystem { padding-bottom: 2.5rem; }
+    }
   </style>
 </head>
 <body>
   <header class="wrap">
     <div class="top">
-      <a href="#top" aria-label="Kontiki home">
+      <a href="index.html" aria-label="Kontiki home">
         <img src="assets/kontiki_logo.png" alt="Kontiki" width="140" height="33" style="height: 28px; width: auto;" />
       </a>
-      <nav>
-        <a href="#kontiki">Kontiki</a>
-        <a href="#tui">kontiki-tui</a>
-        <a href="#monitor">kontiki-monitor</a>
-        <a href="#start">Get started</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html" aria-current="page">Home</a>
+        <a href="kontiki.html">Core</a>
+        <a href="alerting.html">Monitoring &amp; alerting</a>
+        <a href="tui.html">Kontiki-TUI</a>
+        <a href="https://github.com/kontiki-org">GitHub ↗</a>
       </nav>
     </div>
   </header>
 
-  <main id="top">
-    <div class="wrap hero">
-      <img class="hero-brand" src="assets/kontiki_logo.png" alt="Kontiki" width="420" height="98" />
-      <h1>Build services, watch them live, and get alerted when something fails — in one small Python stack.</h1>
-      <p class="products">
-        <strong>Kontiki</strong> is a <strong class="accent">compact open-source stack</strong>
-        for Python services.
-        <strong class="accent">Build all your distributed system with Kontiki</strong>
-        — from a complex domain service to a database backup job —
-        and you get messaging, registry, logs, and alerts in one model,
-        without a separate ops toolchain.
-      </p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="#start">Get started</a>
-      </div>
-    </div>
-
-    <section id="kontiki">
+  <main>
+    <section class="hero">
       <div class="wrap">
-        <span class="section-kicker brand"><a href="https://github.com/kontiki-org/kontiki">Kontiki</a></span>
-        <h2>Write the methods. Run the service.</h2>
-        <p class="lede">
-          A Python framework on AMQP — you write entrypoints, Kontiki runs the bus.
-        </p>
-        <ul class="lede-points">
-          <li><strong>Write only your business logic</strong> — Kontiki manages AMQP connections, message routing (RPC, events, sessions, broadcast), service lifecycle, and configuration merge.</li>
-          <li><strong>Design interactions as messages</strong> — RPC for request/reply; events with competing consumers, broadcast, or session-targeted delivery.</li>
-          <li><strong>One model from config to tests</strong> — merged YAML, a unified runner, and kontiki.testing on the same bus shape as production.</li>
-          <li><strong>Fleet-aware by design</strong> — heartbeats, degraded state, service groups, and flow correlation via the registry.</li>
-        </ul>
-        <div class="entries">
-          <article class="entry">
-            <h3>on_event</h3>
-            <p>React when something happens on the bus.</p>
-            <div class="sides">
-              <div>
-                <p class="side-label">Client</p>
-                <pre><code><span class="kw">await</span> messenger.publish(<span class="str">"order.created"</span>, payload)</code></pre>
-              </div>
-              <div>
-                <p class="side-label">Server</p>
-                <pre><code><span class="kw">class</span> <span class="fn">OrderService</span>:
-    <span class="kw">@on_event</span>(<span class="str">"order.created"</span>)
-    <span class="kw">async def</span> <span class="fn">on_order</span>(self, payload):
-        ...</code></pre>
-              </div>
+        <p class="eyebrow">An open-source ecosystem</p>
+        <img class="hero-brand" src="assets/kontiki_logo.png" alt="Kontiki" width="420" height="98" />
+        <h1>A compact Python stack<br><span>for distributed services.</span></h1>
+        <p class="lead">Built on asyncio and AMQP, Kontiki brings together a microservice runtime, a terminal interface and reusable services for monitoring, alerting and more. Build, run and operate your applications within the same ecosystem.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="kontiki.html">Explore the framework →</a>
+          <a class="btn btn-ghost" href="https://github.com/kontiki-org/kontiki">Documentation &amp; examples ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="ecosystem">
+      <div class="wrap">
+        <div class="cards">
+          <a class="card" href="kontiki.html">
+            <span class="tag">01 / Development</span>
+            <h3>Kontiki Core</h3>
+            <p>Build asynchronous Python services with RPC, events, HTTP endpoints and scheduled tasks. Focus on business logic while the runtime handles service communication, delivery and observability.</p>
+            <span class="more">Explore Core →</span>
+          </a>
+          <a class="card" href="alerting.html">
+            <span class="tag">02 / Monitoring</span>
+            <h3>Monitoring &amp; alerting</h3>
+            <p>Monitor services and hosts with Kontiki Monitor and Kontiki Host. Use Boomerang to evaluate alerts and deliver notifications, with optional AI-assisted analysis.</p>
+            <span class="more">Explore monitoring &amp; alerting →</span>
+          </a>
+          <a class="card" href="tui.html">
+            <span class="tag">03 / Operations</span>
+            <h3>Kontiki-TUI</h3>
+            <p>Explore service instances, follow distributed flows, investigate exceptions, recover failed messages and interact with service entrypoints from a single terminal interface.</p>
+            <span class="more">Explore Kontiki-TUI →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <p class="eyebrow">The Kontiki approach</p>
+        <h2>One ecosystem, a common service model</h2>
+        <p class="intro">Application services and ecosystem services are built with the same framework. They communicate through the same mesh and follow the same conventions. The stack stays compact: capabilities grow by composing services, rather than adding responsibilities to the runtime.</p>
+        <div class="diagram" aria-label="Logical organization of a Kontiki mesh">
+          <div class="group-grid">
+            <div class="group-box">
+              <span class="tag">Group / application-a</span>
+              <div class="node"><strong>Application services</strong><small>Business logic · APIs · Workers</small></div>
             </div>
-          </article>
-          <article class="entry">
-            <h3>@rpc</h3>
-            <p>Call another service like a local method.</p>
-            <div class="sides">
-              <div>
-                <p class="side-label">Client</p>
-                <pre><code><span class="kw">await</span> StockProxy(messenger).get_stock(sku)</code></pre>
-              </div>
-              <div>
-                <p class="side-label">Server</p>
-                <pre><code><span class="kw">class</span> <span class="fn">StockService</span>:
-    <span class="kw">@rpc</span>
-    <span class="kw">async def</span> <span class="fn">get_stock</span>(self, sku):
-        <span class="kw">return</span> self.delegate.stock_for(sku)</code></pre>
-              </div>
+            <div class="group-box">
+              <span class="tag">Group / application-b</span>
+              <div class="node"><strong>Application services</strong><small>Independent workloads</small></div>
             </div>
-          </article>
-          <article class="entry">
-            <h3>@http</h3>
-            <p>Expose a simple HTTP API.</p>
-            <pre><code><span class="kw">class</span> <span class="fn">HealthService</span>:
-    <span class="kw">@http</span>(<span class="str">"/health"</span>, <span class="str">"GET"</span>)
-    <span class="kw">async def</span> <span class="fn">health</span>(self, request):
-        <span class="kw">return</span> {<span class="str">"ok"</span>: <span class="kw">True</span>}</code></pre>
-          </article>
-          <article class="entry">
-            <h3>@task</h3>
-            <p>Run a periodic task.</p>
-            <pre><code><span class="kw">class</span> <span class="fn">PollService</span>:
-    <span class="kw">@task</span>(interval=60)
-    <span class="kw">async def</span> <span class="fn">poll</span>(self):
-        ...</code></pre>
-          </article>
-        </div>
-        <p class="note" style="margin-top: 1.25rem;">
-          <a href="https://github.com/kontiki-org/kontiki">github.com/kontiki-org/kontiki</a>
-        </p>
-      </div>
-    </section>
-
-    <section id="tui">
-      <div class="wrap">
-        <span class="section-kicker brand"><a href="https://github.com/kontiki-org/kontiki-tui">kontiki-tui</a></span>
-        <h2>Watch your services live</h2>
-        <p class="lede">
-          A Textual TUI over the registry and monitor — fleet, open alerts, silences, and logs from one SSH session.
-        </p>
-        <ul class="lede-points">
-          <li><strong>Services</strong> — status, heartbeat, versions, and mute; slice the fleet with service groups.</li>
-          <li><strong>Flows</strong> — follow a <code>flow_id</code> as a message tree, with the exception where it landed.</li>
-          <li><strong>Incidents &amp; silences</strong> — open ops alerts and persisted mutes, without leaving the terminal.</li>
-          <li><strong>Events, exceptions &amp; logs</strong> — what the registry recorded, plus log files filtered by the same groups.</li>
-        </ul>
-        <div class="visual shot-grid two">
-          <figure class="shot">
-            <img src="assets/services.png" alt="kontiki-tui services tab" width="960" height="540" />
-            <figcaption>Services tab</figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="assets/incidents.png" alt="kontiki-tui incidents tab" width="960" height="540" />
-            <figcaption>Incidents tab</figcaption>
-          </figure>
-        </div>
-        <p class="note" style="margin-top: 1.25rem;">
-          <a href="https://github.com/kontiki-org/kontiki-tui">github.com/kontiki-org/kontiki-tui</a>
-        </p>
-      </div>
-    </section>
-
-    <section id="monitor">
-      <div class="wrap">
-        <span class="section-kicker brand"><a href="https://github.com/kontiki-org/kontiki-monitor">kontiki-monitor</a></span>
-        <h2>Get alerted when something fails</h2>
-        <p class="lede">
-          A small ops suite for Kontiki platforms — complete enough to run, simple enough to own.
-        </p>
-        <ul class="lede-points">
-          <li><strong>Alerts that matter from day one</strong> — fleet gaps, degraded or down services, fingerprinted exceptions, full disks.</li>
-          <li><strong>One complete ops loop</strong> — build, observe, get alerted — no patchwork of tools to glue together.</li>
-          <li><strong>Platform-native, low overhead</strong> — built on the registry and the bus you already run, without a separate observability stack.</li>
-        </ul>
-        <div class="visual narrow">
-          <figure class="shot">
-            <img src="assets/telegram-demo-app-degraded.png" alt="Telegram alert from kontiki-monitor" width="720" height="900" />
-            <figcaption>Alert when a service goes degraded</figcaption>
-          </figure>
-        </div>
-        <p class="note" style="margin-top: 1.25rem;">
-          <a href="https://github.com/kontiki-org/kontiki-monitor">github.com/kontiki-org/kontiki-monitor</a>
-        </p>
-      </div>
-    </section>
-
-    <section id="start">
-      <div class="wrap">
-        <div class="start-box">
-          <span class="section-kicker" style="color: #7ed0c3;">Get started</span>
-          <h2>Install from PyPI</h2>
-          <pre><code>pip install kontiki kontiki-tui kontiki-monitor</code></pre>
-          <div class="start-links">
-            <a href="https://github.com/kontiki-org/kontiki">kontiki</a>
-            <a href="https://github.com/kontiki-org/kontiki-tui">kontiki-tui</a>
-            <a href="https://github.com/kontiki-org/kontiki-monitor">kontiki-monitor</a>
+            <div class="group-box">
+              <span class="tag">Shared ecosystem services</span>
+              <div class="node"><strong>Monitor · Host · Boomerang</strong><small>Monitoring · Alerting · Integrations</small></div>
+            </div>
           </div>
+          <div class="group-link" aria-hidden="true">↕</div>
+          <div class="mesh-bar">Kontiki mesh<small>AMQP · LavinMQ or RabbitMQ</small><small>Service communication · Service Registry</small></div>
+          <div class="group-link" aria-hidden="true">↕</div>
+          <a class="node ops" href="tui.html"><strong>Kontiki-TUI →</strong><small>One operational view across applications</small></a>
+        </div>
+        <div class="principles">
+          <div>
+            <h3>Development and operations</h3>
+            <p>Service identity, entrypoints, distributed flows and exceptions are part of the common runtime model. The Registry and TUI turn this information into an operational view of the system.</p>
+          </div>
+          <div>
+            <h3>Reusable services</h3>
+            <p>Monitoring, alerting and integrations are Kontiki services like any other. Configure and combine them with your own services to extend application capabilities.</p>
+          </div>
+          <div>
+            <h3>Shared infrastructure</h3>
+            <p>Organize multiple applications into groups, deploy their services independently and share ecosystem capabilities across the mesh.</p>
+          </div>
+          <div>
+            <h3>Self-hosted by design</h3>
+            <p>Run the ecosystem on infrastructure you control, using AMQP 0-9-1 brokers such as RabbitMQ or LavinMQ.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <p class="eyebrow">Getting started</p>
+        <h2>Start with a service</h2>
+        <p class="intro">Explore the framework documentation and runnable examples, then discover how the ecosystem supports your services as they run.</p>
+        <pre class="install"><code>pip install kontiki</code></pre>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/kontiki-org/kontiki">Documentation &amp; repository ↗</a>
+          <a class="btn btn-ghost" href="https://github.com/kontiki-org">Explore the ecosystem on GitHub ↗</a>
         </div>
       </div>
     </section>
@@ -567,7 +439,8 @@
 
   <footer>
     <div class="wrap">
-      <span><a href="https://github.com/kontiki-org">kontiki-org</a> on GitHub</span>
+      <span>Kontiki · Open-source Python microservice ecosystem</span>
+      <a href="https://github.com/kontiki-org">GitHub ↗</a>
     </div>
   </footer>
 </body>

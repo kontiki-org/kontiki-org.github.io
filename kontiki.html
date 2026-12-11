@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kontiki Core · Kontiki</title>
+  <meta name="description" content="The Python runtime at the foundation of the Kontiki ecosystem." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0e121a;
+      --ink-soft: #1c2430;
+      --muted: #5a6573;
+      --line: #d8dee6;
+      --paper: #f4f7f6;
+      --white: #ffffff;
+      --teal: #2b9285;
+      --teal-deep: #1f6f66;
+      --teal-soft: #d7efe9;
+      --teal-wash: rgba(43, 146, 133, 0.12);
+      --shadow: 0 18px 50px rgba(14, 18, 26, 0.08);
+      --radius: 14px;
+      --max: 1080px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 600px at 85% -10%, var(--teal-wash), transparent 60%),
+        radial-gradient(900px 500px at -10% 20%, rgba(43, 146, 133, 0.08), transparent 55%),
+        linear-gradient(180deg, #eef5f3 0%, var(--paper) 28%, var(--paper) 100%);
+      font-family: "Sora", sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--teal-deep); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    a:hover { color: var(--teal); }
+    a:focus-visible { outline: 3px solid rgba(43, 146, 133, 0.45); outline-offset: 3px; }
+
+    .wrap {
+      width: min(var(--max), calc(100% - 2.5rem));
+      margin-inline: auto;
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 0;
+      gap: 1rem;
+    }
+    .top nav {
+      display: flex;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .top nav a { color: var(--ink-soft); text-decoration: none; }
+    .top nav a:hover { color: var(--teal); }
+    .top nav a[aria-current] { color: var(--teal-deep); }
+
+    .hero { padding: 2.75rem 0 3.5rem; }
+    .eyebrow {
+      margin: 0 0 0.75rem;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--teal);
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    .hero h1 {
+      margin: 0 0 1rem;
+      max-width: 14ch;
+      font-size: clamp(2.1rem, 5vw, 3.4rem);
+      line-height: 1.08;
+      letter-spacing: -0.04em;
+      font-weight: 600;
+    }
+    .hero h1 span { color: var(--teal); }
+    .lead {
+      margin: 0 0 1.6rem;
+      max-width: 40rem;
+      color: var(--muted);
+      font-size: clamp(1.05rem, 2vw, 1.2rem);
+      line-height: 1.5;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.85rem 1.25rem;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font: inherit;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); text-decoration: none; }
+    .btn-primary {
+      background: var(--teal);
+      color: var(--white);
+      box-shadow: 0 10px 28px rgba(43, 146, 133, 0.28);
+    }
+    .btn-primary:hover { background: var(--teal-deep); color: var(--white); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink);
+      border-color: var(--line);
+    }
+    .btn-ghost:hover { border-color: var(--teal); color: var(--teal-deep); }
+
+    .section {
+      padding: 3.25rem 0;
+      border-top: 1px solid rgba(14, 18, 26, 0.08);
+    }
+    .section h2 {
+      margin: 0 0 0.7rem;
+      max-width: 36rem;
+      font-size: clamp(1.55rem, 3vw, 2.15rem);
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      font-weight: 600;
+    }
+    .intro {
+      margin: 0;
+      max-width: 44rem;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .code-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+      margin-top: 1.5rem;
+      align-items: stretch;
+    }
+    .code-pair.code-single {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 720px;
+    }
+    .code-stack {
+      display: grid;
+      gap: 0.85rem;
+      min-width: 0;
+    }
+    .code-panel {
+      background: var(--ink);
+      color: #d7e4e1;
+      border-radius: 10px;
+      overflow: hidden;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .code-label {
+      padding: 0.55rem 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: #9fd6cc;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.75rem;
+      line-height: 1.5;
+    }
+    .code-panel pre {
+      margin: 0;
+      padding: 1.05rem 1.15rem;
+      overflow: auto;
+      flex: 1;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.8rem;
+      line-height: 1.7;
+      tab-size: 4;
+      color: #d7e4e1;
+    }
+    .code-panel .k, .code-panel .kn, .code-panel .kd { color: #c6a9ec; }
+    .code-panel .s, .code-panel .s1, .code-panel .s2, .code-panel .nv { color: #ead299; }
+    .code-panel .nc, .code-panel .nd, .code-panel .nf { color: #7ed0c3; }
+    .code-panel .c, .code-panel .c1, .code-panel .nn { color: #9fd6cc; }
+    .code-panel .mi, .code-panel .mf, .code-panel .kc, .code-panel .nb { color: #efbd8e; }
+    .code-panel .nt { color: #7ed0c3; }
+
+    .delivery-example {
+      margin-top: 1.75rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--line);
+    }
+    .delivery-overview h3 {
+      margin: 0 0 0.45rem;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      font-weight: 600;
+    }
+    .delivery-overview p {
+      margin: 0;
+      max-width: none;
+      color: var(--muted);
+    }
+    .interaction-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 1.35rem;
+      align-items: center;
+      margin-top: 1.1rem;
+    }
+    .interaction-layout .code-pair {
+      grid-template-columns: minmax(0, 1fr);
+      margin: 0;
+      gap: 0.75rem;
+      align-items: start;
+      align-content: start;
+    }
+    .interaction-layout .code-panel { height: auto; }
+    .interaction-layout .code-panel pre { flex: none; }
+    .delivery-visual {
+      width: 100%;
+      max-width: 480px;
+      justify-self: center;
+      margin: 0;
+      padding: 0.9rem 0.75rem;
+      overflow: hidden;
+      background: var(--white);
+      border: 1px solid rgba(14, 18, 26, 0.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .delivery-diagram {
+      display: block;
+      width: 100%;
+      max-width: 450px;
+      height: auto;
+      margin: 0 auto;
+      overflow: visible;
+      font-family: "Sora", sans-serif;
+    }
+    .delivery-diagram .service-boundary {
+      fill: var(--paper);
+      stroke: #c5d5d2;
+      stroke-width: 1.2;
+      stroke-dasharray: 4 3;
+    }
+    .delivery-diagram .service-title {
+      font-size: 15px;
+      font-weight: 600;
+      fill: var(--ink);
+      text-anchor: middle;
+    }
+    .delivery-diagram .instance-box {
+      stroke: var(--line);
+      fill: var(--white);
+    }
+    .delivery-diagram .instance-box.active {
+      fill: var(--teal-soft);
+      stroke: var(--teal);
+    }
+    .delivery-diagram .instance-label {
+      font-size: 13px;
+      text-anchor: middle;
+      fill: var(--muted);
+    }
+    .delivery-diagram .instance-label.active {
+      font-weight: 600;
+      fill: var(--teal-deep);
+    }
+    .delivery-diagram .delivery-path {
+      fill: none;
+      stroke: var(--teal);
+      stroke-width: 2;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+    }
+
+    .install {
+      display: inline-block;
+      margin: 1.15rem 0 1.35rem;
+      padding: 0.95rem 1.15rem;
+      min-width: 16rem;
+      background: var(--ink);
+      color: #d7e4e1;
+      border-radius: 10px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.85rem;
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+    .install code { font: inherit; color: inherit; }
+
+    footer {
+      padding: 2.5rem 0 3rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      border-top: 1px solid rgba(14, 18, 26, 0.08);
+    }
+    footer .wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    footer a { color: var(--teal-deep); }
+
+    @media (max-width: 900px) {
+      .interaction-layout { grid-template-columns: 1fr; }
+      .interaction-layout .delivery-visual {
+        grid-row: 1;
+        max-width: 760px;
+        margin: auto;
+      }
+    }
+    @media (max-width: 860px) {
+      .code-pair { grid-template-columns: minmax(0, 1fr); }
+      .code-panel pre { font-size: 0.75rem; padding: 0.9rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <div class="top">
+      <a href="index.html" aria-label="Kontiki home">
+        <img src="assets/kontiki_logo.png" alt="Kontiki" width="140" height="33" style="height: 28px; width: auto;" />
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="kontiki.html" aria-current="page">Core</a>
+        <a href="alerting.html">Monitoring &amp; alerting</a>
+        <a href="tui.html">Kontiki-TUI</a>
+        <a href="https://github.com/kontiki-org">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow">The Kontiki ecosystem / Development</p>
+        <h1>Kontiki <span>Core</span></h1>
+        <p class="lead">An asynchronous Python framework for distributed services, built on AMQP. A common service model for application logic, infrastructure and operational jobs.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#entrypoints">Overview ↓</a>
+          <a class="btn btn-ghost" href="https://github.com/kontiki-org/kontiki">View on GitHub ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="entrypoints">
+      <div class="wrap">
+        <p class="eyebrow">Service model</p>
+        <h2>A service is a Python class</h2>
+        <p class="intro">Declare entrypoints on a class and put business logic in delegates. Kontiki discovers both, manages the delegate lifecycle and runs handlers concurrently with asyncio. YAML defines the deployment identity and group; shared configuration files can be merged with service-specific files.</p>
+        <div class="code-pair service-example">
+          <div class="code-panel">
+            <div class="code-label">inventory.py</div>
+            <pre><span class="kn">from</span> <span class="nn">kontiki.delegate</span> <span class="kn">import</span> <span class="n">ServiceDelegate</span>
+<span class="kn">from</span> <span class="nn">kontiki.messaging</span> <span class="kn">import</span> <span class="n">rpc</span>
+
+<span class="k">class</span> <span class="nc">Inventory</span>(<span class="n">ServiceDelegate</span>):
+    <span class="k">async</span> <span class="k">def</span> <span class="nf">setup</span>(<span class="bp">self</span>):
+        <span class="bp">self</span>.<span class="n">stock</span> = {<span class="s2">"book"</span>: <span class="mi">12</span>}
+
+    <span class="k">def</span> <span class="nf">get_stock</span>(<span class="bp">self</span>, <span class="n">sku</span>):
+        <span class="k">return</span> <span class="bp">self</span>.<span class="n">stock</span>.<span class="n">get</span>(<span class="n">sku</span>, <span class="mi">0</span>)
+
+<span class="k">class</span> <span class="nc">InventoryService</span>:
+    <span class="n">inventory</span> = <span class="n">Inventory</span>()
+
+    <span class="nd">@rpc</span>
+    <span class="k">async</span> <span class="k">def</span> <span class="nf">get_stock</span>(<span class="bp">self</span>, <span class="n">sku</span>: <span class="nb">str</span>) -&gt; <span class="nb">int</span>:
+        <span class="k">return</span> <span class="bp">self</span>.<span class="n">inventory</span>.<span class="n">get_stock</span>(<span class="n">sku</span>)
+</pre>
+          </div>
+          <div class="code-stack">
+            <div class="code-panel">
+              <div class="code-label">inventory.yaml</div>
+              <pre><span class="nt">kontiki</span>:
+  <span class="nt">service_name</span>: <span class="l">inventory</span>
+  <span class="nt">amqp</span>:
+    <span class="nt">url</span>: <span class="l">amqp://guest:guest@localhost/</span>
+  <span class="nt">registration</span>:
+    <span class="nt">group</span>: <span class="l">commerce</span>
+</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="events">
+      <div class="wrap">
+        <p class="eyebrow">Service interactions · @on_event</p>
+        <h2>Asynchronous communication</h2>
+        <p class="intro">Publish events without knowing which services will consume them, or open a session when exchanges must stay between specific instances. Choose the delivery mode that matches the interaction.</p>
+
+        <section class="delivery-example">
+          <div class="delivery-overview">
+            <div>
+              <h3>Competing</h3>
+              <p>One instance of each subscribing service handles the event. Add replicas to distribute the workload.</p>
+            </div>
+          </div>
+          <div class="interaction-layout">
+            <div class="code-pair service-example">
+              <div class="code-panel">
+                <div class="code-label">Publisher · order service</div>
+                <pre><span class="k">await</span> <span class="n">messenger</span>.<span class="n">publish</span>(
+    <span class="s2">"order.created"</span>, <span class="n">order</span>
+)
+</pre>
+              </div>
+              <div class="code-panel">
+                <div class="code-label">Consumer · inventory service</div>
+                <pre><span class="nd">@on_event</span>(<span class="s2">"order.created"</span>)
+<span class="k">async</span> <span class="k">def</span> <span class="nf">on_order</span>(<span class="bp">self</span>, <span class="n">payload</span>):
+    <span class="k">await</span> <span class="bp">self</span>.<span class="n">inventory</span>.<span class="n">reserve</span>(<span class="n">payload</span>)
+</pre>
+              </div>
+            </div>
+            <div class="delivery-visual">
+              <svg aria-labelledby="delivery-competing-title" class="delivery-diagram" role="img" viewBox="0 0 450 300">
+                <title id="delivery-competing-title">One instance in each subscribing service receives the event.</title>
+                <defs>
+                  <marker id="delivery-competing-arrow" markerWidth="7" markerHeight="7" orient="auto-start-reverse" refX="8" refY="5" viewBox="0 0 10 10">
+                    <path d="M1 1 L8 5 L1 9" fill="none" stroke="#2b9285" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+                  </marker>
+                </defs>
+                <rect class="service-boundary" x="139" y="8" width="172" height="112" rx="8"/>
+                <text class="service-title" x="225.0" y="30">Service A</text>
+                <rect class="instance-box" x="151" y="40" width="148" height="28" rx="5"/>
+                <text class="instance-label" x="225.0" y="59">Instance 1</text>
+                <rect class="instance-box active" x="151" y="75" width="148" height="28" rx="5"/>
+                <text class="instance-label active" x="225.0" y="94">Instance 2</text>
+                <rect class="service-boundary" x="8" y="180" width="172" height="112" rx="8"/>
+                <text class="service-title" x="94.0" y="202">Service B</text>
+                <rect class="instance-box active" x="20" y="212" width="148" height="28" rx="5"/>
+                <text class="instance-label active" x="94.0" y="231">Instance 1</text>
+                <rect class="instance-box" x="20" y="247" width="148" height="28" rx="5"/>
+                <text class="instance-label" x="94.0" y="266">Instance 2</text>
+                <rect class="service-boundary" x="270" y="180" width="172" height="112" rx="8"/>
+                <text class="service-title" x="356.0" y="202">Service C</text>
+                <rect class="instance-box" x="282" y="212" width="148" height="28" rx="5"/>
+                <text class="instance-label" x="356.0" y="231">Instance 1</text>
+                <rect class="instance-box active" x="282" y="247" width="148" height="28" rx="5"/>
+                <text class="instance-label active" x="356.0" y="266">Instance 2</text>
+                <path class="delivery-path" d="M225 103 V245 Q225 261 241 261 H280" marker-end="url(#delivery-competing-arrow)"/>
+                <path class="delivery-path" d="M225 210 Q225 226 209 226 H170" marker-end="url(#delivery-competing-arrow)"/>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <section class="delivery-example">
+          <div class="delivery-overview">
+            <div>
+              <h3>Broadcast</h3>
+              <p>Every running instance of each subscribing service receives the event, for example to refresh local caches.</p>
+            </div>
+          </div>
+          <div class="interaction-layout">
+            <div class="code-pair service-example">
+              <div class="code-panel">
+                <div class="code-label">Publisher · catalog service</div>
+                <pre><span class="k">await</span> <span class="n">messenger</span>.<span class="n">publish</span>(
+    <span class="s2">"catalog.changed"</span>, {}
+)
+</pre>
+              </div>
+              <div class="code-panel">
+                <div class="code-label">Consumer · inventory service</div>
+                <pre><span class="nd">@on_event</span>(<span class="s2">"catalog.changed"</span>, <span class="n">broadcast</span>=<span class="kc">True</span>)
+<span class="k">async</span> <span class="k">def</span> <span class="nf">on_catalog_changed</span>(<span class="bp">self</span>, <span class="n">payload</span>):
+    <span class="k">await</span> <span class="bp">self</span>.<span class="n">inventory</span>.<span class="n">reload_cache</span>()
+</pre>
+              </div>
+            </div>
+            <div class="delivery-visual">
+              <svg aria-labelledby="delivery-broadcast-title" class="delivery-diagram" role="img" viewBox="0 0 450 300">
+                <title id="delivery-broadcast-title">Every instance in both subscribing services receives the event.</title>
+                <defs>
+                  <marker id="delivery-broadcast-arrow" markerWidth="7" markerHeight="7" orient="auto-start-reverse" refX="8" refY="5" viewBox="0 0 10 10">
+                    <path d="M1 1 L8 5 L1 9" fill="none" stroke="#2b9285" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+                  </marker>
+                </defs>
+                <rect class="service-boundary" x="139" y="8" width="172" height="112" rx="8"/>
+                <text class="service-title" x="225.0" y="30">Service A</text>
+                <rect class="instance-box" x="151" y="40" width="148" height="28" rx="5"/>
+                <text class="instance-label" x="225.0" y="59">Instance 1</text>
+                <rect class="instance-box active" x="151" y="75" width="148" height="28" rx="5"/>
+                <text class="instance-label active" x="225.0" y="94">Instance 2</text>
+                <rect class="service-boundary" x="8" y="180" width="172" height="112" rx="8"/>
+                <text class="service-title" x="94.0" y="202">Service B</text>
+                <rect class="instance-box active" x="20" y="212" width="148" height="28" rx="5"/>
+                <text class="instance-label active" x="94.0" y="231">Instance 1</text>
+                <rect class="instance-box active" x="20" y="247" width="148" height="28" rx="5"/>
+                <text class="instance-label active" x="94.0" y="266">Instance 2</text>
+                <rect class="service-boundary" x="270" y="180" width="172" height="112" rx="8"/>
+                <text class="service-title" x="356.0" y="202">Service C</text>
+                <rect class="instance-box active" x="282" y="212" width="148" height="28" rx="5"/>
+                <text class="instance-label active" x="356.0" y="231">Instance 1</text>
+                <rect class="instance-box active" x="282" y="247" width="148" height="28" rx="5"/>
+                <text class="instance-label active" x="356.0" y="266">Instance 2</text>
+                <path class="delivery-path" d="M225 103 V245 Q225 261 241 261 H280" marker-end="url(#delivery-broadcast-arrow)"/>
+                <path class="delivery-path" d="M225 210 Q225 226 209 226 H170" marker-end="url(#delivery-broadcast-arrow)"/>
+                <path class="delivery-path" d="M225 210 Q225 226 241 226 H280" marker-end="url(#delivery-broadcast-arrow)"/>
+                <path class="delivery-path" d="M225 245 Q225 261 209 261 H170" marker-end="url(#delivery-broadcast-arrow)"/>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <section class="delivery-example">
+          <div class="delivery-overview">
+            <div>
+              <h3>Session</h3>
+              <p>A session pairs two specific instances. Events and replies stay within that pair, even when other replicas or services are running.</p>
+            </div>
+          </div>
+          <div class="interaction-layout">
+            <div class="code-pair service-example">
+              <div class="code-panel">
+                <div class="code-label">Client · order service</div>
+                <pre><span class="n">session</span> = <span class="k">await</span> <span class="n">messenger</span>.<span class="n">open_session</span>(
+    <span class="s2">"inventory"</span>
+)
+<span class="k">await</span> <span class="n">session</span>.<span class="n">publish</span>(<span class="s2">"stock.check"</span>, <span class="n">order</span>)
+</pre>
+              </div>
+              <div class="code-panel">
+                <div class="code-label">Server · inventory service</div>
+                <pre><span class="nd">@on_event</span>(<span class="s2">"stock.check"</span>, <span class="n">in_session</span>=<span class="kc">True</span>)
+<span class="k">async</span> <span class="k">def</span> <span class="nf">on_check</span>(<span class="bp">self</span>, <span class="n">payload</span>):
+    <span class="n">result</span> = <span class="k">await</span> <span class="bp">self</span>.<span class="n">inventory</span>.<span class="n">check</span>(<span class="n">payload</span>)
+    <span class="n">session</span> = <span class="bp">self</span>.<span class="n">messenger</span>.<span class="n">get_session</span>()
+    <span class="k">await</span> <span class="n">session</span>.<span class="n">publish</span>(<span class="s2">"stock.checked"</span>, <span class="n">result</span>)
+</pre>
+              </div>
+            </div>
+            <div class="delivery-visual">
+              <svg aria-labelledby="delivery-session-title" class="delivery-diagram" role="img" viewBox="0 0 450 300">
+                <title id="delivery-session-title">Only the selected peer instance participates in the session.</title>
+                <defs>
+                  <marker id="delivery-session-arrow" markerWidth="7" markerHeight="7" orient="auto-start-reverse" refX="8" refY="5" viewBox="0 0 10 10">
+                    <path d="M1 1 L8 5 L1 9" fill="none" stroke="#2b9285" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+                  </marker>
+                </defs>
+                <rect class="service-boundary" x="139" y="8" width="172" height="112" rx="8"/>
+                <text class="service-title" x="225.0" y="30">Service A</text>
+                <rect class="instance-box" x="151" y="40" width="148" height="28" rx="5"/>
+                <text class="instance-label" x="225.0" y="59">Instance 1</text>
+                <rect class="instance-box active" x="151" y="75" width="148" height="28" rx="5"/>
+                <text class="instance-label active" x="225.0" y="94">Instance 2</text>
+                <rect class="service-boundary" x="8" y="180" width="172" height="112" rx="8"/>
+                <text class="service-title" x="94.0" y="202">Service B</text>
+                <rect class="instance-box" x="20" y="212" width="148" height="28" rx="5"/>
+                <text class="instance-label" x="94.0" y="231">Instance 1</text>
+                <rect class="instance-box active" x="20" y="247" width="148" height="28" rx="5"/>
+                <text class="instance-label active" x="94.0" y="266">Instance 2</text>
+                <rect class="service-boundary" x="270" y="180" width="172" height="112" rx="8"/>
+                <text class="service-title" x="356.0" y="202">Service C</text>
+                <rect class="instance-box" x="282" y="212" width="148" height="28" rx="5"/>
+                <text class="instance-label" x="356.0" y="231">Instance 1</text>
+                <rect class="instance-box" x="282" y="247" width="148" height="28" rx="5"/>
+                <text class="instance-label" x="356.0" y="266">Instance 2</text>
+                <path class="delivery-path" d="M225 105 V245 Q225 261 209 261 H170" marker-end="url(#delivery-session-arrow)" marker-start="url(#delivery-session-arrow)"/>
+              </svg>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="section" id="rpc">
+      <div class="wrap">
+        <p class="eyebrow">Service interactions · @rpc</p>
+        <h2>Synchronous communication</h2>
+        <p class="intro">Expose an operation and invoke it through an RPC proxy. Kontiki handles routing, request/reply correlation and timeouts. Calls are distributed across instances unless a specific instance is targeted. Typed contracts are validated and published to the Registry, making operations discoverable in Kontiki-TUI.</p>
+        <div class="code-pair service-example">
+          <div class="code-panel">
+            <div class="code-label">Client · checkout service</div>
+            <pre><span class="kn">from</span> <span class="nn">kontiki.messaging</span> <span class="kn">import</span> <span class="n">RpcProxy</span>
+
+<span class="n">inventory</span> = <span class="n">RpcProxy</span>(<span class="bp">self</span>.<span class="n">messenger</span>,
+                     <span class="n">service_name</span>=<span class="s2">"inventory"</span>)
+<span class="n">stock</span> = <span class="k">await</span> <span class="n">inventory</span>.<span class="n">get_stock</span>(<span class="s2">"book"</span>)
+</pre>
+          </div>
+          <div class="code-panel">
+            <div class="code-label">Server · inventory service</div>
+            <pre><span class="nd">@rpc</span>
+<span class="k">async</span> <span class="k">def</span> <span class="nf">get_stock</span>(<span class="bp">self</span>, <span class="n">sku</span>: <span class="nb">str</span>) -&gt; <span class="nb">int</span>:
+    <span class="k">return</span> <span class="bp">self</span>.<span class="n">inventory</span>.<span class="n">get_stock</span>(<span class="n">sku</span>)
+</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="task">
+      <div class="wrap">
+        <p class="eyebrow">Scheduled work · @task</p>
+        <h2>Run periodic work in the same model</h2>
+        <p class="intro">Polling, backups and maintenance are ordinary Kontiki services, with the same configuration, logs and health reporting. Tasks run at fixed intervals or on cron schedules.</p>
+        <div class="code-pair service-example">
+          <div class="code-panel">
+            <div class="code-label">Service · scheduled entrypoint</div>
+            <pre><span class="nd">@task</span>(<span class="n">cron</span>=<span class="s2">"app.schedule"</span>, <span class="n">use_config</span>=<span class="kc">True</span>)
+<span class="k">async</span> <span class="k">def</span> <span class="nf">backup</span>(<span class="bp">self</span>):
+    <span class="k">await</span> <span class="bp">self</span>.<span class="n">storage</span>.<span class="n">backup</span>()
+</pre>
+          </div>
+          <div class="code-panel">
+            <div class="code-label">Configuration</div>
+            <pre><span class="nt">app</span>:
+  <span class="nt">schedule</span>: <span class="s">"0</span><span class="nv"> </span><span class="s">2</span><span class="nv"> </span><span class="s">*</span><span class="nv"> </span><span class="s">*</span><span class="nv"> </span><span class="s">*"</span>
+<span class="nt">kontiki</span>:
+  <span class="nt">amqp</span>:
+    <span class="nt">required</span>: <span class="l">false</span>
+</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="http">
+      <div class="wrap">
+        <p class="eyebrow">HTTP · @http</p>
+        <h2>Expose an HTTP interface</h2>
+        <p class="intro">Expose HTTP endpoints alongside events, RPC and tasks, with request validation and OpenAPI documentation, using the same service lifecycle.</p>
+        <div class="code-pair service-example">
+          <div class="code-panel">
+            <div class="code-label">Client · HTTP request</div>
+            <pre>curl http://localhost:8000/stock/book
+</pre>
+          </div>
+          <div class="code-panel">
+            <div class="code-label">Server · inventory service</div>
+            <pre><span class="nd">@http</span>(<span class="s2">"/stock/book"</span>, <span class="s2">"GET"</span>)
+<span class="k">async</span> <span class="k">def</span> <span class="nf">get_book_stock</span>(<span class="bp">self</span>, <span class="n">request</span>):
+    <span class="n">stock</span> = <span class="bp">self</span>.<span class="n">inventory</span>.<span class="n">get_stock</span>(<span class="s2">"book"</span>)
+    <span class="k">return</span> {<span class="s2">"stock"</span>: <span class="n">stock</span>}
+</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="health">
+      <div class="wrap">
+        <p class="eyebrow">Service health · @degraded_on</p>
+        <h2>Express health in business terms</h2>
+        <p class="intro">Heartbeats report whether instances are alive. A service can also declare when it is degraded, for example when an external dependency is failing. This state is visible in the Registry and can trigger alerts through Kontiki Monitor.</p>
+        <div class="code-pair service-example code-single">
+          <div class="code-panel">
+            <div class="code-label">Service · health check</div>
+            <pre><span class="kn">from</span> <span class="nn">kontiki.registry</span> <span class="kn">import</span> <span class="n">degraded_on</span>
+
+<span class="nd">@degraded_on</span>
+<span class="k">def</span> <span class="nf">is_degraded</span>(<span class="bp">self</span>):
+    <span class="k">if</span> <span class="bp">self</span>.<span class="n">delegate</span>.<span class="n">smtp_failing</span>():
+        <span class="k">return</span> <span class="kc">True</span>, <span class="s2">"SMTP unreachable"</span>
+    <span class="k">return</span> <span class="kc">False</span>
+</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <p class="eyebrow">Open source</p>
+        <h2>Getting started</h2>
+        <p class="intro">Install the Python runtime and explore the documentation and runnable examples in the repository.</p>
+        <pre class="install"><code>pip install kontiki</code></pre>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/kontiki-org/kontiki">Repository &amp; documentation ↗</a>
+          <a class="btn btn-ghost" href="https://github.com/kontiki-org/kontiki/tree/main/examples">Examples ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Kontiki · Open-source Python microservice ecosystem</span>
+      <a href="https://github.com/kontiki-org">GitHub ↗</a>
+    </div>
+  </footer>
+</body>
+</html>

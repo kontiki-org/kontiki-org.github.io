@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Monitoring &amp; alerting · Kontiki</title>
+  <meta name="description" content="Native monitoring and alerting for Kontiki distributed systems, from service health and host resources to actionable notifications." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0e121a;
+      --ink-soft: #1c2430;
+      --muted: #5a6573;
+      --line: #d8dee6;
+      --paper: #f4f7f6;
+      --white: #ffffff;
+      --teal: #2b9285;
+      --teal-deep: #1f6f66;
+      --teal-soft: #d7efe9;
+      --teal-wash: rgba(43, 146, 133, 0.12);
+      --shadow: 0 18px 50px rgba(14, 18, 26, 0.08);
+      --radius: 14px;
+      --max: 1080px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 600px at 85% -10%, var(--teal-wash), transparent 60%),
+        radial-gradient(900px 500px at -10% 20%, rgba(43, 146, 133, 0.08), transparent 55%),
+        linear-gradient(180deg, #eef5f3 0%, var(--paper) 28%, var(--paper) 100%);
+      font-family: "Sora", sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--teal-deep); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    a:hover { color: var(--teal); }
+    a:focus-visible { outline: 3px solid rgba(43, 146, 133, 0.45); outline-offset: 3px; }
+
+    .wrap {
+      width: min(var(--max), calc(100% - 2.5rem));
+      margin-inline: auto;
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 0;
+      gap: 1rem;
+    }
+    .top nav {
+      display: flex;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .top nav a { color: var(--ink-soft); text-decoration: none; }
+    .top nav a:hover { color: var(--teal); }
+    .top nav a[aria-current] { color: var(--teal-deep); }
+
+    .hero { padding: 2.75rem 0 3.5rem; }
+    .eyebrow {
+      margin: 0 0 0.75rem;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--teal);
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    .hero h1 {
+      margin: 0 0 1rem;
+      max-width: 16ch;
+      font-size: clamp(2.1rem, 5vw, 3.4rem);
+      line-height: 1.08;
+      letter-spacing: -0.04em;
+      font-weight: 600;
+    }
+    .hero h1 span { color: var(--teal); }
+    .lead {
+      margin: 0 0 1.6rem;
+      max-width: 40rem;
+      color: var(--muted);
+      font-size: clamp(1.05rem, 2vw, 1.2rem);
+      line-height: 1.5;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.85rem 1.25rem;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font: inherit;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); text-decoration: none; }
+    .btn-primary {
+      background: var(--teal);
+      color: var(--white);
+      box-shadow: 0 10px 28px rgba(43, 146, 133, 0.28);
+    }
+    .btn-primary:hover { background: var(--teal-deep); color: var(--white); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink);
+      border-color: var(--line);
+    }
+    .btn-ghost:hover { border-color: var(--teal); color: var(--teal-deep); }
+
+    .section {
+      padding: 4rem 0;
+      border-top: 1px solid rgba(14, 18, 26, 0.08);
+    }
+    .section h2 {
+      margin: 0 0 0.7rem;
+      max-width: 18ch;
+      font-size: clamp(1.55rem, 3vw, 2.15rem);
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      font-weight: 600;
+    }
+    .intro {
+      margin: 0;
+      max-width: 42rem;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .beta {
+      display: inline-block;
+      margin-left: 0.45rem;
+      padding: 0.1rem 0.4rem;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--white);
+      color: var(--teal-deep);
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      vertical-align: middle;
+    }
+
+    .diagram {
+      margin-top: 1.75rem;
+      padding: 1.25rem;
+      background: var(--white);
+      border: 1px solid rgba(14, 18, 26, 0.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .flow {
+      display: grid;
+      grid-template-columns: 1fr 1.6rem 1.15fr 1.6rem 1fr 1.6rem 1fr;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .stack { display: grid; gap: 0.65rem; }
+    .node {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      min-height: 5.6rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .node strong { font-size: 0.95rem; font-weight: 600; }
+    .node small { margin-top: 0.2rem; color: var(--muted); font-size: 0.82rem; line-height: 1.35; }
+    .node.accent {
+      background: var(--teal-deep);
+      color: var(--white);
+      border-color: var(--teal-deep);
+    }
+    .node.accent small { color: #d7efe9; }
+    .arrow {
+      color: var(--teal);
+      text-align: center;
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+    .mesh {
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--line);
+      text-align: center;
+      color: var(--teal-deep);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-top: 1.75rem;
+    }
+    .card {
+      background: var(--white);
+      border: 1px solid rgba(14, 18, 26, 0.08);
+      border-radius: var(--radius);
+      border-top: 3px solid var(--teal);
+      padding: 1.25rem 1.2rem 1.35rem;
+      box-shadow: var(--shadow);
+    }
+    .tag {
+      display: block;
+      margin-bottom: 0.65rem;
+      color: var(--teal-deep);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    .card h3, .principles h3 {
+      margin: 0 0 0.45rem;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      font-weight: 600;
+    }
+    .card p, .card li { color: var(--muted); font-size: 0.95rem; }
+    .card p { margin: 0 0 0.75rem; }
+    .card ul { margin: 0; padding-left: 1.1rem; }
+    .card li + li { margin-top: 0.4rem; }
+
+    .principles {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 1.75rem;
+    }
+    .principles article {
+      background: var(--white);
+      border: 1px solid rgba(14, 18, 26, 0.08);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.2rem 1.25rem;
+      box-shadow: var(--shadow);
+    }
+    .principles p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+
+    .ai-note {
+      margin: 1.25rem 0 0;
+      padding: 0.95rem 1.1rem;
+      background: var(--white);
+      border: 1px solid rgba(14, 18, 26, 0.08);
+      border-left: 3px solid var(--teal);
+      border-radius: 0 10px 10px 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .ai-note strong { color: var(--ink); font-weight: 600; }
+
+    .closing .cta-row { margin-top: 1.35rem; }
+
+    footer {
+      padding: 2.5rem 0 3rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      border-top: 1px solid rgba(14, 18, 26, 0.08);
+    }
+    footer .wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    footer a { color: var(--teal-deep); }
+
+    @media (max-width: 860px) {
+      .flow { grid-template-columns: 1fr; }
+      .arrow { transform: rotate(90deg); padding: 0.15rem 0; }
+      .node { min-height: 0; }
+      .cards, .principles { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <div class="top">
+      <a href="index.html" aria-label="Kontiki home">
+        <img src="assets/kontiki_logo.png" alt="Kontiki" width="140" height="33" style="height: 28px; width: auto;" />
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="kontiki.html">Core</a>
+        <a href="alerting.html" aria-current="page">Monitoring &amp; alerting</a>
+        <a href="tui.html">Kontiki-TUI</a>
+        <a href="https://github.com/kontiki-org">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow">The Kontiki ecosystem / Monitoring &amp; alerting</p>
+        <h1>Monitoring <span>&amp; alerting</span></h1>
+        <p class="lead">Kontiki provides monitoring and alerting through services that run within the mesh. Kontiki Monitor and Kontiki Host monitor service health and infrastructure, while Boomerang handles alert evaluation and notification delivery.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#how-it-works">Overview ↓</a>
+          <a class="btn btn-ghost" href="https://github.com/kontiki-org">View on GitHub ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="how-it-works">
+      <div class="wrap">
+        <p class="eyebrow">From observation to notification</p>
+        <h2>How the services work together</h2>
+        <p class="intro">Kontiki Monitor and Kontiki Host observe different aspects of your system. Boomerang turns their alerts into notifications. Each component is a service that joins the same mesh as your applications.</p>
+        <div class="diagram" role="group" aria-label="Kontiki services and hosts are observed by Monitor and Host, which emit alerts to Boomerang for delivery through notification channels">
+          <div class="flow">
+            <div class="stack">
+              <div class="node"><strong>Your services</strong><small>Registry &amp; service health</small></div>
+              <div class="node"><strong>Your hosts</strong><small>Infrastructure resources</small></div>
+            </div>
+            <div class="arrow" aria-hidden="true">→</div>
+            <div class="stack">
+              <div class="node"><strong>Kontiki Monitor</strong><small>Service-level signals</small></div>
+              <div class="node"><strong>Kontiki Host</strong><small>Host-level signals</small></div>
+            </div>
+            <div class="arrow" aria-hidden="true">→</div>
+            <div class="node accent"><strong>Boomerang</strong><small>Alert rules &amp; routing</small></div>
+            <div class="arrow" aria-hidden="true">→</div>
+            <div class="node"><strong>Your channels</strong><small>Email · Telegram<br>ntfy · Zulip</small></div>
+          </div>
+          <div class="mesh">Kontiki mesh</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <p class="eyebrow">Three complementary components</p>
+        <h2>Monitoring and alerting services</h2>
+        <div class="cards">
+          <article class="card">
+            <span class="tag">kontiki-monitor</span>
+            <h3>Service monitoring</h3>
+            <p>Monitor the application as a distributed system, using the service health information Kontiki already exposes.</p>
+            <ul>
+              <li>Detect missing expected services.</li>
+              <li>Watch instance health and degraded states.</li>
+              <li>Surface service exceptions as operational alerts.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <span class="tag">kontiki-host</span>
+            <h3>Host monitoring</h3>
+            <p>Bring host-level visibility into the same ecosystem, alongside the services that run on it.</p>
+            <ul>
+              <li>Inspect host resource and process information.</li>
+              <li>Monitor configured disk paths.</li>
+              <li>Raise alerts when disk space becomes critical or a path is unavailable.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <span class="tag">boomerang</span>
+            <h3>Alert processing and delivery</h3>
+            <p>A generic alerting engine built with Kontiki, not a notification mechanism tied to one monitoring product.</p>
+            <ul>
+              <li>Evaluate configurable alert criteria.</li>
+              <li>Route alerts using configured subscriptions and endpoints.</li>
+              <li>Deliver through independent notification services.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="ai-observability">
+      <div class="wrap">
+        <p class="eyebrow">Optional capability <span class="beta">Beta</span></p>
+        <h2>AI-assisted monitoring</h2>
+        <p class="intro">Kontiki Monitor can optionally use Kontiki AI to analyze activity within the mesh, complementing existing monitoring and alerting with contextual analysis of service behavior.</p>
+        <div class="principles">
+          <article>
+            <span class="tag">kontiki-ai</span>
+            <h3>AI as a reusable service</h3>
+            <p>Connect a language model to selected RPC capabilities of your services, with configurable model providers and controlled access to tools.</p>
+          </article>
+          <article>
+            <span class="tag">kontiki-monitor</span>
+            <h3>Operational analysis</h3>
+            <p>When AI-assisted analysis is enabled, Kontiki Monitor can investigate service health, distributed flows, exceptions and failed-message queues. Generate reports on demand or periodically, retain findings over time and consult the results in Kontiki-TUI.</p>
+          </article>
+        </div>
+        <p class="ai-note"><strong>Opt-in.</strong> Enable AI-assisted analysis in Kontiki Monitor by adding Kontiki AI to your mesh. Monitoring and alerting remain fully functional without AI.</p>
+      </div>
+    </section>
+
+    <section class="section closing">
+      <div class="wrap">
+        <p class="eyebrow">Open source</p>
+        <h2>Repositories</h2>
+        <p class="intro">The monitoring and alerting components are open source and self-hostable.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/kontiki-org">GitHub repositories ↗</a>
+          <a class="btn btn-ghost" href="index.html">Back to Kontiki</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Kontiki · Open-source Python microservice ecosystem</span>
+      <a href="https://github.com/kontiki-org">GitHub ↗</a>
+    </div>
+  </footer>
+</body>
+</html>
