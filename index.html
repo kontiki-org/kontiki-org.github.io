@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Kontiki · Python microservice ecosystem</title>
+  <title>Kontiki · Python service ecosystem</title>
   <meta name="description" content="Kontiki is a compact, open-source Python stack built on asyncio and AMQP for building, running and operating distributed services." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -284,21 +284,7 @@
       box-shadow: var(--shadow);
     }
     .principles p { margin: 0; color: var(--muted); font-size: 0.95rem; }
-
-    .install {
-      display: inline-block;
-      margin: 1.15rem 0 1.35rem;
-      padding: 0.95rem 1.15rem;
-      min-width: 16rem;
-      background: var(--ink);
-      color: #d7e4e1;
-      border-radius: 10px;
-      font-family: "IBM Plex Mono", monospace;
-      font-size: 0.85rem;
-      line-height: 1.7;
-      white-space: pre-wrap;
-    }
-    .install code { font: inherit; color: inherit; }
+    .intro + .cta-row { margin-top: 1.35rem; }
 
     footer {
       padding: 2.5rem 0 3rem;
@@ -344,7 +330,7 @@
         <p class="eyebrow">An open-source ecosystem</p>
         <img class="hero-brand" src="assets/kontiki_logo.png" alt="Kontiki" width="420" height="98" />
         <h1>A compact Python stack<br><span>for distributed services.</span></h1>
-        <p class="lead">Built on asyncio and AMQP, Kontiki brings together a microservice runtime, a terminal interface and reusable services for monitoring, alerting and more. Build, run and operate your applications within the same ecosystem.</p>
+        <p class="lead">Built on asyncio and AMQP, Kontiki brings together a Python service runtime, a terminal interface and reusable services for monitoring, alerting and more. Build, run and operate your applications within the same ecosystem.</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="kontiki.html">Explore the framework →</a>
           <a class="btn btn-ghost" href="https://github.com/kontiki-org/kontiki">Documentation &amp; examples ↗</a>
@@ -417,7 +403,7 @@
           </div>
           <div>
             <h3>Self-hosted by design</h3>
-            <p>Run the ecosystem on infrastructure you control, using AMQP 0-9-1 brokers such as RabbitMQ or LavinMQ.</p>
+            <p>Run the ecosystem on infrastructure you control, with LavinMQ ≥ 2.11 or RabbitMQ ≥ 4.3.</p>
           </div>
         </div>
       </div>
@@ -427,8 +413,7 @@
       <div class="wrap">
         <p class="eyebrow">Getting started</p>
         <h2>Start with a service</h2>
-        <p class="intro">Explore the framework documentation and runnable examples, then discover how the ecosystem supports your services as they run.</p>
-        <pre class="install"><code>pip install kontiki</code></pre>
+        <p class="intro">Explore the framework documentation and runnable examples in the repository. The Makefile targets start the broker and the examples.</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="https://github.com/kontiki-org/kontiki">Documentation &amp; repository ↗</a>
           <a class="btn btn-ghost" href="https://github.com/kontiki-org">Explore the ecosystem on GitHub ↗</a>
@@ -439,7 +424,7 @@
 
   <footer>
     <div class="wrap">
-      <span>Kontiki · Open-source Python microservice ecosystem</span>
+      <span>Kontiki · Open-source Python service ecosystem</span>
       <a href="https://github.com/kontiki-org">GitHub ↗</a>
     </div>
   </footer>

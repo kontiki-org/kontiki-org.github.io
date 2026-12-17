@@ -288,20 +288,7 @@
       stroke-linecap: round;
     }
 
-    .install {
-      display: inline-block;
-      margin: 1.15rem 0 1.35rem;
-      padding: 0.95rem 1.15rem;
-      min-width: 16rem;
-      background: var(--ink);
-      color: #d7e4e1;
-      border-radius: 10px;
-      font-family: "IBM Plex Mono", monospace;
-      font-size: 0.85rem;
-      line-height: 1.7;
-      white-space: pre-wrap;
-    }
-    .install code { font: inherit; color: inherit; }
+    .intro + .cta-row { margin-top: 1.35rem; }
 
     footer {
       padding: 2.5rem 0 3rem;
@@ -693,8 +680,7 @@
       <div class="wrap">
         <p class="eyebrow">Open source</p>
         <h2>Getting started</h2>
-        <p class="intro">Install the Python runtime and explore the documentation and runnable examples in the repository.</p>
-        <pre class="install"><code>pip install kontiki</code></pre>
+        <p class="intro">Install the Python runtime and explore the documentation and runnable examples in the repository. The Makefile targets start the broker and the examples.</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="https://github.com/kontiki-org/kontiki">Repository &amp; documentation ↗</a>
           <a class="btn btn-ghost" href="https://github.com/kontiki-org/kontiki/tree/main/examples">Examples ↗</a>
@@ -705,7 +691,7 @@
 
   <footer>
     <div class="wrap">
-      <span>Kontiki · Open-source Python microservice ecosystem</span>
+      <span>Kontiki · Open-source Python service ecosystem</span>
       <a href="https://github.com/kontiki-org">GitHub ↗</a>
     </div>
   </footer>
