@@ -418,17 +418,24 @@
           <div class="interaction-layout">
             <div class="code-pair service-example">
               <div class="code-panel">
-                <div class="code-label">Publisher · order service</div>
+                <div class="code-label">Publisher · Service A</div>
                 <pre><span class="k">await</span> <span class="n">messenger</span>.<span class="n">publish</span>(
     <span class="s2">"order.created"</span>, <span class="n">order</span>
 )
 </pre>
               </div>
               <div class="code-panel">
-                <div class="code-label">Consumer · inventory service</div>
+                <div class="code-label">Consumer · Service B</div>
                 <pre><span class="nd">@on_event</span>(<span class="s2">"order.created"</span>)
 <span class="k">async</span> <span class="k">def</span> <span class="nf">on_order</span>(<span class="bp">self</span>, <span class="n">payload</span>):
     <span class="k">await</span> <span class="bp">self</span>.<span class="n">inventory</span>.<span class="n">reserve</span>(<span class="n">payload</span>)
+</pre>
+              </div>
+              <div class="code-panel">
+                <div class="code-label">Consumer · Service C</div>
+                <pre><span class="nd">@on_event</span>(<span class="s2">"order.created"</span>)
+<span class="k">async</span> <span class="k">def</span> <span class="nf">on_order</span>(<span class="bp">self</span>, <span class="n">payload</span>):
+    <span class="k">await</span> <span class="bp">self</span>.<span class="n">billing</span>.<span class="n">record</span>(<span class="n">payload</span>)
 </pre>
               </div>
             </div>
@@ -475,17 +482,24 @@
           <div class="interaction-layout">
             <div class="code-pair service-example">
               <div class="code-panel">
-                <div class="code-label">Publisher · catalog service</div>
+                <div class="code-label">Publisher · Service A</div>
                 <pre><span class="k">await</span> <span class="n">messenger</span>.<span class="n">publish</span>(
     <span class="s2">"catalog.changed"</span>, {}
 )
 </pre>
               </div>
               <div class="code-panel">
-                <div class="code-label">Consumer · inventory service</div>
+                <div class="code-label">Consumer · Service B</div>
                 <pre><span class="nd">@on_event</span>(<span class="s2">"catalog.changed"</span>, <span class="n">broadcast</span>=<span class="kc">True</span>)
 <span class="k">async</span> <span class="k">def</span> <span class="nf">on_catalog_changed</span>(<span class="bp">self</span>, <span class="n">payload</span>):
     <span class="k">await</span> <span class="bp">self</span>.<span class="n">inventory</span>.<span class="n">reload_cache</span>()
+</pre>
+              </div>
+              <div class="code-panel">
+                <div class="code-label">Consumer · Service C</div>
+                <pre><span class="nd">@on_event</span>(<span class="s2">"catalog.changed"</span>, <span class="n">broadcast</span>=<span class="kc">True</span>)
+<span class="k">async</span> <span class="k">def</span> <span class="nf">on_catalog_changed</span>(<span class="bp">self</span>, <span class="n">payload</span>):
+    <span class="k">await</span> <span class="bp">self</span>.<span class="n">pricing</span>.<span class="n">reload_cache</span>()
 </pre>
               </div>
             </div>
@@ -534,15 +548,15 @@
           <div class="interaction-layout">
             <div class="code-pair service-example">
               <div class="code-panel">
-                <div class="code-label">Client · order service</div>
+                <div class="code-label">Client · Service A</div>
                 <pre><span class="n">session</span> = <span class="k">await</span> <span class="n">messenger</span>.<span class="n">open_session</span>(
-    <span class="s2">"inventory"</span>
+    <span class="s2">"service-b"</span>
 )
 <span class="k">await</span> <span class="n">session</span>.<span class="n">publish</span>(<span class="s2">"stock.check"</span>, <span class="n">order</span>)
 </pre>
               </div>
               <div class="code-panel">
-                <div class="code-label">Server · inventory service</div>
+                <div class="code-label">Server · Service B</div>
                 <pre><span class="nd">@on_event</span>(<span class="s2">"stock.check"</span>, <span class="n">in_session</span>=<span class="kc">True</span>)
 <span class="k">async</span> <span class="k">def</span> <span class="nf">on_check</span>(<span class="bp">self</span>, <span class="n">payload</span>):
     <span class="n">result</span> = <span class="k">await</span> <span class="bp">self</span>.<span class="n">inventory</span>.<span class="n">check</span>(<span class="n">payload</span>)
@@ -565,19 +579,13 @@
                 <text class="instance-label" x="225.0" y="59">Instance 1</text>
                 <rect class="instance-box active" x="151" y="75" width="148" height="28" rx="5"/>
                 <text class="instance-label active" x="225.0" y="94">Instance 2</text>
-                <rect class="service-boundary" x="8" y="180" width="172" height="112" rx="8"/>
-                <text class="service-title" x="94.0" y="202">Service B</text>
-                <rect class="instance-box" x="20" y="212" width="148" height="28" rx="5"/>
-                <text class="instance-label" x="94.0" y="231">Instance 1</text>
-                <rect class="instance-box active" x="20" y="247" width="148" height="28" rx="5"/>
-                <text class="instance-label active" x="94.0" y="266">Instance 2</text>
-                <rect class="service-boundary" x="270" y="180" width="172" height="112" rx="8"/>
-                <text class="service-title" x="356.0" y="202">Service C</text>
-                <rect class="instance-box" x="282" y="212" width="148" height="28" rx="5"/>
-                <text class="instance-label" x="356.0" y="231">Instance 1</text>
-                <rect class="instance-box" x="282" y="247" width="148" height="28" rx="5"/>
-                <text class="instance-label" x="356.0" y="266">Instance 2</text>
-                <path class="delivery-path" d="M225 105 V245 Q225 261 209 261 H170" marker-end="url(#delivery-session-arrow)" marker-start="url(#delivery-session-arrow)"/>
+                <rect class="service-boundary" x="139" y="180" width="172" height="112" rx="8"/>
+                <text class="service-title" x="225.0" y="202">Service B</text>
+                <rect class="instance-box active" x="151" y="212" width="148" height="28" rx="5"/>
+                <text class="instance-label active" x="225.0" y="231">Instance 1</text>
+                <rect class="instance-box" x="151" y="247" width="148" height="28" rx="5"/>
+                <text class="instance-label" x="225.0" y="266">Instance 2</text>
+                <path class="delivery-path" d="M299 89 H338 V226 H299" marker-end="url(#delivery-session-arrow)" marker-start="url(#delivery-session-arrow)"/>
               </svg>
             </div>
           </div>
